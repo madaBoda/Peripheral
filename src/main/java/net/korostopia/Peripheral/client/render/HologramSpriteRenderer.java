@@ -44,10 +44,7 @@ public final class HologramSpriteRenderer {
 
         ensureSpriteTarget();
 
-        double spriteSide = Math.max(
-                2.0D,
-                track.entity().getBbHeight() * track.scale() / MODEL_HEIGHT_FRACTION
-        );
+        double spriteSide = spriteSide(track.entity().getBbHeight(), track.scale());
         double left = track.x() - spriteSide * 0.5D;
         double top = track.y() - spriteSide * FEET_ANCHOR_FROM_TOP;
         if (left + spriteSide <= 0.0D || left >= screenWidth
@@ -91,6 +88,10 @@ public final class HologramSpriteRenderer {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             minecraft.getMainRenderTarget().bindWrite(true);
         }
+    }
+
+    public static double spriteSide(double entityHeight, double pixelsPerBlock) {
+        return Math.max(2.0D, entityHeight * pixelsPerBlock / MODEL_HEIGHT_FRACTION);
     }
 
     private static void ensureSpriteTarget() {

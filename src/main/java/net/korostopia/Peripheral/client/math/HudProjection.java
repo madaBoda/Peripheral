@@ -8,6 +8,10 @@ public final class HudProjection {
     private static final double MAX_PROJECTED_ANGLE_DEGREES = 89.0D;
     private static final double REAR_CENTER_DEADZONE_DEGREES = 0.75D;
     private static final double REAR_CENTER_BLEND_DEGREES = 3.0D;
+    private static final double EDGE_PIN_MARGIN_DEGREES = 0.5D;
+    private static final double EDGE_PIN_INSET_PIXELS = 18.0D;
+    private static final double CAMERA_VIEW_TOLERANCE_DEGREES = 1.0D;
+    private static final double CLEAR_FRONT_HALF_ANGLE_DEGREES = 70.0D;
 
     private HudProjection() {
     }
@@ -53,7 +57,14 @@ public final class HudProjection {
         ));
         double screenCenterX = screenWidth * 0.5D;
         double screenCenterY = screenHeight * 0.5D;
-        double screenX = screenCenterX + Math.tan(projectedBearing) * focalLength;
+        double horizontalHalfFov = horizontalHalfFovDegrees(verticalFov, screenWidth, screenHeight);
+        boolean edgePinned = Math.abs(projectedBearingDegrees)
+                > Math.max(0.0D, horizontalHalfFov - EDGE_PIN_MARGIN_DEGREES);
+        double screenX = edgePinned
+                ? (projectedBearingDegrees < 0.0D
+                        ? EDGE_PIN_INSET_PIXELS
+                        : screenWidth - EDGE_PIN_INSET_PIXELS)
+                : screenCenterX + Math.tan(projectedBearing) * focalLength;
 
         double feetDx = feetPosition.x - referencePosition.x;
         double feetDy = feetPosition.y - referencePosition.y;
@@ -80,10 +91,6 @@ public final class HudProjection {
         relativeVerticalAngle = Math.max(-maxAngle, Math.min(maxAngle, relativeVerticalAngle));
         double screenY = screenCenterY - Math.tan(relativeVerticalAngle) * focalLength;
 
-        double horizontalHalfFov = Math.toDegrees(Math.atan(
-                Math.tan(verticalFov * 0.5D) * ((double) screenWidth / Math.max(1, screenHeight))
-        ));
-
         return new Projection(
                 clampFinite(screenX, -screenWidth * 8.0D, screenWidth * 9.0D, screenCenterX),
                 clampFinite(screenY, -screenHeight * 8.0D, screenHeight * 9.0D, screenCenterY),
@@ -93,7 +100,8 @@ public final class HudProjection {
                 verticalFov,
                 projectedBearingDegrees,
                 worldElevationDegrees,
-                Math.abs(bearingDegrees) <= 90.0D
+                Math.abs(bearingDegrees) <= 90.0D,
+                edgePinned
         );
     }
 
@@ -115,6 +123,51 @@ public final class HudProjection {
             Vec3 targetPosition
     ) {
         return Math.abs(relativeBearingDegrees(facingYawDegrees, referencePosition, targetPosition)) <= 90.0D;
+    }
+
+    public static boolean isInClearFrontSector(
+            float facingYawDegrees,
+            Vec3 referencePosition,
+            Vec3 targetPosition
+    ) {
+        return Math.abs(relativeBearingDegrees(facingYawDegrees, referencePosition, targetPosition))
+                <= CLEAR_FRONT_HALF_ANGLE_DEGREES;
+    }
+
+    public static boolean isWithinCameraView(
+            Camera camera,
+            Vec3 referencePosition,
+            Vec3 targetPosition,
+            int screenWidth,
+            int screenHeight,
+            double verticalFovDegrees
+    ) {
+        if (camera == null || screenWidth <= 0 || screenHeight <= 0) {
+            return false;
+        }
+
+        double dx = targetPosition.x - referencePosition.x;
+        double dy = targetPosition.y - referencePosition.y;
+        double dz = targetPosition.z - referencePosition.z;
+        double horizontalDistance = Math.sqrt(dx * dx + dz * dz);
+        double yawFromCamera = Math.abs(bearingDegrees(dx, dz, camera.getYRot()));
+
+        double verticalFov = Math.toRadians(clampFov(verticalFovDegrees));
+        double horizontalHalfFov = Math.toRadians(
+                horizontalHalfFovDegrees(verticalFov, screenWidth, screenHeight)
+        );
+        double verticalFromCamera = Math.atan2(dy, Math.max(1.0E-4D, horizontalDistance))
+                + Math.toRadians(camera.getXRot());
+        double tolerance = Math.toRadians(CAMERA_VIEW_TOLERANCE_DEGREES);
+
+        return Math.toRadians(yawFromCamera) <= horizontalHalfFov + tolerance
+                && Math.abs(verticalFromCamera) <= verticalFov * 0.5D + tolerance;
+    }
+
+    private static double horizontalHalfFovDegrees(double verticalFov, int screenWidth, int screenHeight) {
+        return Math.toDegrees(Math.atan(
+                Math.tan(verticalFov * 0.5D) * ((double) screenWidth / Math.max(1, screenHeight))
+        ));
     }
 
     private static double bearingDegrees(double dx, double dz, float facingYawDegrees) {
@@ -139,7 +192,8 @@ public final class HudProjection {
             double verticalFovRadians,
             double relativeYawDegrees,
             double worldElevationDegrees,
-            boolean inFront
+            boolean inFront,
+            boolean edgePinned
     ) {
     }
 }

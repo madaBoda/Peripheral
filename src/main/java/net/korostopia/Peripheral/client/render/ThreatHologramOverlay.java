@@ -146,7 +146,10 @@ public final class ThreatHologramOverlay {
                 PeripheralServerConfig.includeFrontHemisphere(),
                 PeripheralServerConfig.showThroughWalls(),
                 listenModeActive,
-                screenPass
+                screenPass,
+                screenWidth,
+                screenHeight,
+                verticalFovDegrees
         );
         TRACKER.update(
                 detection.threats(),
@@ -192,7 +195,19 @@ public final class ThreatHologramOverlay {
                     ? Math.max(0.1D, cameraDistanceToCenter)
                     : Math.max(minSizeDistance, cameraDistanceToCenter);
             double pixelsPerBlock = focalLengthY / sizingDistance;
-            track.setHudProjection(projection.x(), projection.y(), pixelsPerBlock, hudMovementAlpha);
+            double projectedX = projection.x();
+            if (projection.edgePinned()) {
+                double spriteSide = HologramSpriteRenderer.spriteSide(
+                        track.entity().getBbHeight(), pixelsPerBlock
+                );
+                double edgeMargin = Math.min(screenWidth * 0.45D, spriteSide * 0.5D + 8.0D);
+                projectedX = projection.x() < screenWidth * 0.5D
+                        ? edgeMargin
+                        : screenWidth - edgeMargin;
+            }
+            track.setHudProjection(
+                    projectedX, projection.y(), pixelsPerBlock, hudMovementAlpha, projection.edgePinned()
+            );
         }
 
         for (HologramTrack track : TRACKER.tracks()) {

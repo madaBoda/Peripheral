@@ -48,7 +48,10 @@ public final class PeripheralServerConfig {
                 .defineInRange("maxTargets", DEFAULT_MAX_TARGETS, 1, 24);
 
         ENABLE_FRONT_HEMISPHERE = builder
-                .comment("controls whether front facing threats are considered outside Listen Mode.")
+                .comment(
+                        "Controls whether clearly forward-facing threats are considered outside Listen Mode.",
+                        "Side-facing and rear threats remain eligible when this is disabled."
+                )
                 .define("allAroundRadar", DEFAULT_ALL_AROUND_RADAR);
 
         SHOW_THROUGH_WALLS = builder

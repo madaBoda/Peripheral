@@ -24,6 +24,8 @@ public final class HologramTrack {
     boolean retiring;
     boolean projectionInitialized;
     boolean inFront;
+    boolean edgePinned;
+    boolean edgeTransitioning;
 
     HologramTrack(LivingEntity entity, Vec3 feetPosition, long nowNanos) {
         this.entity = entity;
@@ -62,19 +64,39 @@ public final class HologramTrack {
         return inFront;
     }
 
-    public void setHudProjection(double targetX, double targetY, double targetScale, double alpha) {
+    public void setHudProjection(
+            double targetX,
+            double targetY,
+            double targetScale,
+            double alpha,
+            boolean targetEdgePinned
+    ) {
         if (!projectionInitialized) {
             x = targetX;
             y = targetY;
             scale = targetScale;
+            edgePinned = targetEdgePinned;
             projectionInitialized = true;
             return;
         }
 
+        if (edgePinned != targetEdgePinned) {
+            edgeTransitioning = true;
+            edgePinned = targetEdgePinned;
+        }
+
         double interpolation = Math.max(0.0D, Math.min(1.0D, alpha));
+        if (edgeTransitioning) {
+            interpolation = Math.min(interpolation, 0.45D);
+        }
+
         x += (targetX - x) * interpolation;
         y += (targetY - y) * interpolation;
         scale += (targetScale - scale) * interpolation;
+
+        if (edgeTransitioning && Math.abs(targetX - x) <= 0.5D) {
+            edgeTransitioning = false;
+        }
     }
 
     void beginFadeOut(long nowNanos) {

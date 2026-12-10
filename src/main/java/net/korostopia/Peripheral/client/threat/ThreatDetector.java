@@ -57,7 +57,10 @@ public final class ThreatDetector {
             boolean includeFrontHemisphere,
             boolean showThroughWalls,
             boolean listenModeActive,
-            boolean guiScreenPass
+            boolean guiScreenPass,
+            int screenWidth,
+            int screenHeight,
+            double verticalFovDegrees
     ) {
         if (level == null || minecraft.player == null || camera == null) {
             return new DetectionResult(List.of(), Set.of());
@@ -127,13 +130,16 @@ public final class ThreatDetector {
             boolean inFront = HudProjection.isInFront(
                     minecraft.player.getYRot(), cameraPosition, center
             );
+            boolean inClearFrontSector = HudProjection.isInClearFrontSector(
+                    minecraft.player.getYRot(), cameraPosition, center
+            );
 
             if (!listenModeActive) {
-                if (inFront && !includeFrontHemisphere) {
+                if (inClearFrontSector && !includeFrontHemisphere) {
                     logEntityDecision(
                             typeId,
                             "direction-filtered",
-                            "front-side detection is disabled by the server config"
+                            "forward-sector detection is disabled by the server config; flank threats remain enabled"
                     );
                     suppressedEntities.add(entity.getUUID());
                     continue;
@@ -151,9 +157,11 @@ public final class ThreatDetector {
                         suppressedEntities.add(entity.getUUID());
                         continue;
                     }
-                } else if (!guiScreenPass && inFront) {
-                    logEntityDecision(typeId, "visible-front-suppressed",
-                            "front-facing mob is clearly visible during normal gameplay");
+                } else if (!guiScreenPass && HudProjection.isWithinCameraView(
+                        camera, cameraPosition, center, screenWidth, screenHeight, verticalFovDegrees
+                )) {
+                    logEntityDecision(typeId, "visible-camera-suppressed",
+                            "mob is inside the actual camera view during normal gameplay");
                     suppressedEntities.add(entity.getUUID());
                     continue;
                 }
@@ -162,7 +170,8 @@ public final class ThreatDetector {
             logEntityDecision(
                     typeId,
                     "candidate",
-                    (inFront ? "front" : "rear") + " threat eligible; listenMode=" + listenModeActive
+                    (inClearFrontSector ? "front" : inFront ? "side" : "rear")
+                            + " threat eligible; listenMode=" + listenModeActive
                             + ", radarRange=" + effectiveRadarRange + ", detectionRange=" + detectionRange
                             + ", guiPass=" + guiScreenPass
             );
