@@ -187,7 +187,10 @@ public final class ThreatHologramOverlay {
             Vec3 center = feet.add(0.0D, track.entity().getBbHeight() * 0.5D, 0.0D);
             HudProjection.Projection projection = HudProjection.project(
                     camera, playerEyeReference, feet, center, screenWidth, screenHeight,
-                    verticalFovDegrees, minSizeDistance
+                    verticalFovDegrees,
+                    minSizeDistance,
+                    PeripheralClientConfig.EDGE_PINNING_ENABLED.get(),
+                    PeripheralClientConfig.EDGE_PINNING_DISTANCE_PIXELS.get()
             );
 
             double cameraDistanceToCenter = cameraPosition.distanceTo(center);

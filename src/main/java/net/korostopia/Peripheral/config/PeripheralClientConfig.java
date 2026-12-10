@@ -13,6 +13,8 @@ public final class PeripheralClientConfig {
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> SCREEN_EXCLUSIONS;
     public static final ForgeConfigSpec.DoubleValue SMOOTHING_SPEED;
     public static final ForgeConfigSpec.DoubleValue HUD_MOVEMENT_SMOOTHING_SPEED;
+    public static final ForgeConfigSpec.BooleanValue EDGE_PINNING_ENABLED;
+    public static final ForgeConfigSpec.IntValue EDGE_PINNING_DISTANCE_PIXELS;
     public static final ForgeConfigSpec.DoubleValue OPACITY_INTERPOLATION_SPEED;
     public static final ForgeConfigSpec.IntValue FADE_IN_DURATION_MS;
     public static final ForgeConfigSpec.IntValue FADE_OUT_DURATION_MS;
@@ -64,7 +66,7 @@ public final class PeripheralClientConfig {
 
         MIN_SIZE_DISTANCE = builder
                 .comment("Minimum distance used for hologram sizing. Set to 0 to disable the limit.")
-                .defineInRange("minSizeDistance", 2.0D, 0.0D, 32.0D);
+                .defineInRange("minSizeDistance", 0.0D, 0.0D, 32.0D);
 
         GLOW_AMOUNT = builder
                 .comment("Glow strength. Set to 0 to disable the halo.")
@@ -73,6 +75,17 @@ public final class PeripheralClientConfig {
         HUD_MOVEMENT_SMOOTHING_SPEED = builder
                 .comment("Higher values follow projected positions faster.")
                 .defineInRange("hudMovementSmoothingSpeed", 36.0D, 1.0D, 60.0D);
+
+        EDGE_PINNING_ENABLED = builder
+                .comment("Pin holograms to the left or right screen edge when their normal projected position approaches or passes that edge.")
+                .define("edgePinningEnabled", true);
+
+        EDGE_PINNING_DISTANCE_PIXELS = builder
+                .comment(
+                        "How close to either horizontal screen edge (in pixels) a hologram must get before it is pinned.",
+                        "Set to 0 to pin only when the normal projected position reaches or passes the screen edge."
+                )
+                .defineInRange("edgePinningDistancePixels", 24, 0, 256);
 
         OPACITY_INTERPOLATION_SPEED = builder
                 .comment("Opacity interpolation speed while a hologram is active.")

@@ -51,8 +51,8 @@ public final class PeripheralConfigEvents {
                     "logConfigSummary",
                     "Client config active: opacity={}, showInMenus={}, screenExclusions={}, behindColor={}, "
                             + "frontColor={}, glowAmount={}, minSizeDistance={}, worldSmoothingSpeed={}, "
-                            + "hudMovementSmoothingSpeed={}, opacityInterpolationSpeed={}, "
-                            + "fadeInDurationMs={}, fadeOutDurationMs={}",
+                            + "hudMovementSmoothingSpeed={}, edgePinningEnabled={}, edgePinningDistancePixels={}, "
+                            + "opacityInterpolationSpeed={}, fadeInDurationMs={}, fadeOutDurationMs={}",
                     PeripheralClientConfig.OPACITY.get(),
                     PeripheralClientConfig.SHOW_IN_MENUS.get(),
                     PeripheralClientConfig.SCREEN_EXCLUSIONS.get(),
@@ -62,6 +62,8 @@ public final class PeripheralConfigEvents {
                     PeripheralClientConfig.MIN_SIZE_DISTANCE.get(),
                     PeripheralClientConfig.SMOOTHING_SPEED.get(),
                     PeripheralClientConfig.HUD_MOVEMENT_SMOOTHING_SPEED.get(),
+                    PeripheralClientConfig.EDGE_PINNING_ENABLED.get(),
+                    PeripheralClientConfig.EDGE_PINNING_DISTANCE_PIXELS.get(),
                     PeripheralClientConfig.OPACITY_INTERPOLATION_SPEED.get(),
                     PeripheralClientConfig.FADE_IN_DURATION_MS.get(),
                     PeripheralClientConfig.FADE_OUT_DURATION_MS.get()

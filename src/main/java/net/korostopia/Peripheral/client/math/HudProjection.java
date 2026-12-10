@@ -8,7 +8,6 @@ public final class HudProjection {
     private static final double MAX_PROJECTED_ANGLE_DEGREES = 89.0D;
     private static final double REAR_CENTER_DEADZONE_DEGREES = 0.75D;
     private static final double REAR_CENTER_BLEND_DEGREES = 3.0D;
-    private static final double EDGE_PIN_MARGIN_DEGREES = 0.5D;
     private static final double EDGE_PIN_INSET_PIXELS = 18.0D;
     private static final double CAMERA_VIEW_TOLERANCE_DEGREES = 1.0D;
     private static final double CLEAR_FRONT_HALF_ANGLE_DEGREES = 70.0D;
@@ -24,7 +23,9 @@ public final class HudProjection {
             int screenWidth,
             int screenHeight,
             double verticalFovDegrees,
-            double minimumProjectionDistance
+            double minimumProjectionDistance,
+            boolean edgePinningEnabled,
+            double edgePinningDistancePixels
     ) {
         double dx = centerPosition.x - referencePosition.x;
         double dy = centerPosition.y - referencePosition.y;
@@ -58,13 +59,17 @@ public final class HudProjection {
         double screenCenterX = screenWidth * 0.5D;
         double screenCenterY = screenHeight * 0.5D;
         double horizontalHalfFov = horizontalHalfFovDegrees(verticalFov, screenWidth, screenHeight);
-        boolean edgePinned = Math.abs(projectedBearingDegrees)
-                > Math.max(0.0D, horizontalHalfFov - EDGE_PIN_MARGIN_DEGREES);
+        double unpinnedScreenX = screenCenterX + Math.tan(projectedBearing) * focalLength;
+        double pinDistance = Double.isFinite(edgePinningDistancePixels)
+                ? Mth.clamp((float) edgePinningDistancePixels, 0.0F, screenWidth * 0.5F)
+                : 0.0D;
+        boolean edgePinned = edgePinningEnabled
+                && (unpinnedScreenX <= pinDistance || unpinnedScreenX >= screenWidth - pinDistance);
         double screenX = edgePinned
                 ? (projectedBearingDegrees < 0.0D
                         ? EDGE_PIN_INSET_PIXELS
                         : screenWidth - EDGE_PIN_INSET_PIXELS)
-                : screenCenterX + Math.tan(projectedBearing) * focalLength;
+                : unpinnedScreenX;
 
         double feetDx = feetPosition.x - referencePosition.x;
         double feetDy = feetPosition.y - referencePosition.y;
